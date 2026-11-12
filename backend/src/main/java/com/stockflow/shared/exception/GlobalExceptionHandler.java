@@ -4,6 +4,8 @@ import com.stockflow.identity.domain.exception.EmailAlreadyUsedException;
 import com.stockflow.identity.domain.exception.InvalidCredentialsException;
 import com.stockflow.identity.domain.exception.InvalidPasswordException;
 import com.stockflow.identity.domain.exception.UserNotFoundException;
+import com.stockflow.membership.domain.exception.MembershipAlreadyExistsException;
+import com.stockflow.workspace.domain.exception.WorkspaceNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import com.stockflow.product.domain.exception.ProductNotFoundException;
+import com.stockflow.product.domain.exception.ProductSkuConflictException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -48,21 +52,39 @@ public class GlobalExceptionHandler {
     return error("USER_NOT_FOUND", "User not found");
   }
 
+  @ExceptionHandler(WorkspaceNotFoundException.class)
+  @ResponseStatus(HttpStatus.NOT_FOUND)
+  public ApiError workspaceNotFound(WorkspaceNotFoundException ignored) {
+    return error("WORKSPACE_NOT_FOUND", "Workspace not found");
+  }
+
+  @ExceptionHandler(MembershipAlreadyExistsException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public ApiError membershipConflict(MembershipAlreadyExistsException ignored) {
+    return error("MEMBERSHIP_ALREADY_EXISTS", "User is already a workspace member");
+  }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public ApiError invalidArgument(IllegalArgumentException exception) {
+    return error("INVALID_ARGUMENT", exception.getMessage());
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiError invalidBody(MethodArgumentNotValidException exception) {
     var fields = exception.getBindingResult().getFieldErrors();
     String message = fields.isEmpty()
-      ? "Invalid request"
-      : fields.getFirst().getField() + ": " + fields.getFirst().getDefaultMessage();
+        ? "Invalid request"
+        : fields.getFirst().getField() + ": " + fields.getFirst().getDefaultMessage();
     return error("VALIDATION_FAILED", message);
   }
 
-  @ExceptionHandler({HttpMessageNotReadableException.class,
-    MethodArgumentTypeMismatchException.class,
-    MissingServletRequestParameterException.class,
-    ConstraintViolationException.class,
-    HandlerMethodValidationException.class})
+  @ExceptionHandler({ HttpMessageNotReadableException.class,
+      MethodArgumentTypeMismatchException.class,
+      MissingServletRequestParameterException.class,
+      ConstraintViolationException.class,
+      HandlerMethodValidationException.class })
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public ApiError malformedRequest(Exception ignored) {
     return error("INVALID_REQUEST", "Invalid request");
@@ -90,10 +112,22 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiError> unexpected(Exception exception) {
     if (exception instanceof ErrorResponse frameworkError) {
       return ResponseEntity.status(frameworkError.getStatusCode())
-        .body(error("REQUEST_FAILED", "Request could not be processed"));
+          .body(error("REQUEST_FAILED", "Request could not be processed"));
     }
     return ResponseEntity.internalServerError()
-      .body(error("INTERNAL_ERROR", "An unexpected error occurred"));
+        .body(error("INTERNAL_ERROR", "An unexpected error occurred"));
+  }
+
+  @ExceptionHandler(ProductNotFoundException.class)
+  @ResponseStatus(HttpStatus.NOT_FOUND)
+  public ApiError productNotFound(ProductNotFoundException ignored) {
+    return error("PRODUCT_NOT_FOUND", "Product not found");
+  }
+
+  @ExceptionHandler(ProductSkuConflictException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public ApiError productSkuConflict(ProductSkuConflictException ignored) {
+    return error("PRODUCT_SKU_CONFLICT", "SKU already used in this workspace");
   }
 
   private ApiError error(String code, String message) {
