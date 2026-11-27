@@ -1,18 +1,51 @@
-version: '3.8'
+name: stockflow
 
 services:
-  postgres:
-    image: postgres:15
-    container_name: stockflow-db
+  db:
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: stockflow
       POSTGRES_USER: stockflow_user
-      POSTGRES_PASSWORD: stockflow_pass
+      POSTGRES_PASSWORD: stockflow_local_dev_password
     ports:
-      - "5432:5432"
+      - '127.0.0.1:5434:5432'
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
+      - stockflow-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U stockflow_user -d stockflow']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/stockflow
+      DATABASE_USERNAME: stockflow_user
+      DATABASE_PASSWORD: stockflow_local_dev_password
+      JWT_SECRET: stockflow-local-development-secret-key-change-for-production-123456
+      JWT_ISSUER: stockflow
+      JWT_EXPIRATION: 1h
+      FRONTEND_ORIGINS: http://localhost:5173
+      SERVER_PORT: 8080
+    ports:
+      - '127.0.0.1:8082:8080'
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - '127.0.0.1:5173:5173'
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
 
 volumes:
-  postgres_data:
+  stockflow-postgres:
+  frontend-node-modules:
