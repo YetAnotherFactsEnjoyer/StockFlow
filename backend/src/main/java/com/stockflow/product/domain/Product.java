@@ -1,11 +1,15 @@
 package com.stockflow.product.domain;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.stockflow.workspace.domain.Workspace;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
@@ -16,6 +20,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import org.springframework.data.annotation.CreatedDate;
@@ -54,6 +59,25 @@ public class Product {
 
   @Column(name = "custom_stock_unit", length = 80)
   private String customStockUnit;
+
+  @Column(name = "reorder_level", precision = 19, scale = 4)
+  private BigDecimal reorderLevel;
+
+  @Column(length = 128)
+  private String barcode;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 32)
+  private ProductAvailability availability = ProductAvailability.INTERNAL;
+
+  @Column(name = "default_selling_price", precision = 19, scale = 4)
+  private BigDecimal defaultSellingPrice;
+
+  @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<ProductSupplier> supplierLinks = new ArrayList<>();
+
+  @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<ProductCustomer> customerLinks = new ArrayList<>();
 
   @Column(nullable = false)
   private boolean active = true;
@@ -100,6 +124,34 @@ public class Product {
     this.active = active;
   }
 
+  public void updateInventoryDetails(BigDecimal reorderLevel, String barcode) {
+    this.reorderLevel = reorderLevel;
+    this.barcode = barcode;
+  }
+
+  public void updateCommercialDetails(
+      ProductAvailability availability,
+      BigDecimal defaultSellingPrice) {
+    this.availability = availability;
+    this.defaultSellingPrice = defaultSellingPrice;
+  }
+
+  public void replaceSupplierLinks(List<ProductSupplier> links) {
+    supplierLinks.clear();
+    for (ProductSupplier link : links) {
+      supplierLinks.add(link);
+      link.setProduct(this);
+    }
+  }
+
+  public void replaceCustomerLinks(List<ProductCustomer> links) {
+    customerLinks.clear();
+    for (ProductCustomer link : links) {
+      customerLinks.add(link);
+      link.setProduct(this);
+    }
+  }
+
   public UUID getId() {
     return id;
   }
@@ -130,6 +182,30 @@ public class Product {
 
   public String getCustomStockUnit() {
     return customStockUnit;
+  }
+
+  public BigDecimal getReorderLevel() {
+    return reorderLevel;
+  }
+
+  public String getBarcode() {
+    return barcode;
+  }
+
+  public ProductAvailability getAvailability() {
+    return availability;
+  }
+
+  public BigDecimal getDefaultSellingPrice() {
+    return defaultSellingPrice;
+  }
+
+  public List<ProductSupplier> getSupplierLinks() {
+    return supplierLinks;
+  }
+
+  public List<ProductCustomer> getCustomerLinks() {
+    return customerLinks;
   }
 
   public boolean isActive() {

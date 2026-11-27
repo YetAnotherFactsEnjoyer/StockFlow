@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -39,8 +40,7 @@ public class ProductController {
       @Valid @RequestBody ProductRequest request,
       @AuthenticationPrincipal Jwt jwt) {
     UUID actorId = UUID.fromString(jwt.getSubject());
-    ProductResponse response = ProductResponse.from(
-        productService.create(workspaceId, actorId, request));
+    ProductResponse response = productService.create(workspaceId, actorId, request);
     return ResponseEntity.created(URI.create(
         "/api/v1/workspaces/" + workspaceId + "/products/" + response.id())).body(response);
   }
@@ -52,8 +52,7 @@ public class ProductController {
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
     UUID actorId = UUID.fromString(jwt.getSubject());
-    return productService.list(workspaceId, actorId, page, size)
-        .map(ProductResponse::from);
+    return productService.list(workspaceId, actorId, page, size);
   }
 
   @GetMapping("/{productId}")
@@ -62,7 +61,7 @@ public class ProductController {
       @PathVariable UUID productId,
       @AuthenticationPrincipal Jwt jwt) {
     UUID actorId = UUID.fromString(jwt.getSubject());
-    return ProductResponse.from(productService.get(workspaceId, actorId, productId));
+    return productService.get(workspaceId, actorId, productId);
   }
 
   @PutMapping("/{productId}")
@@ -72,7 +71,16 @@ public class ProductController {
       @Valid @RequestBody UpdateProductRequest request,
       @AuthenticationPrincipal Jwt jwt) {
     UUID actorId = UUID.fromString(jwt.getSubject());
-    return ProductResponse.from(
-        productService.update(workspaceId, actorId, productId, request));
+    return productService.update(workspaceId, actorId, productId, request);
+  }
+
+  @DeleteMapping("/{productId}")
+  public ResponseEntity<Void> delete(
+      @PathVariable UUID workspaceId,
+      @PathVariable UUID productId,
+      @AuthenticationPrincipal Jwt jwt) {
+    UUID actorId = UUID.fromString(jwt.getSubject());
+    productService.delete(workspaceId, actorId, productId);
+    return ResponseEntity.noContent().build();
   }
 }

@@ -1,14 +1,14 @@
 package com.stockflow.product.api.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import java.util.List;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 public record UpdateProductRequest(
-    @NotBlank @Size(max = 255) String name,
-    @Size(max = 100) String sku,
-    @Size(max = 2000) String description,
-    @NotBlank String type,
-    @NotBlank String stockUnit,
-    @Size(max = 80) String customStockUnit,
-    boolean active) {
+  @NotNull @Valid ProductDetailsRequest details,
+  @Valid ProductInventoryRequest inventory,
+  List<@Valid ProductSupplierRequest> suppliers,
+  @Valid ProductCommercialRequest commercial,
+  boolean active) {
 }
