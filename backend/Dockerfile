@@ -1,11 +1,9 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM gradle:9.8.1-jdk21 AS build
 WORKDIR /workspace
-COPY gradlew gradlew
 COPY gradle gradle
 COPY build.gradle settings.gradle ./
-RUN chmod +x gradlew
 COPY src src
-RUN ./gradlew bootJar --no-daemon
+RUN gradle bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

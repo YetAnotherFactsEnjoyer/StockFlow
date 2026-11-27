@@ -61,10 +61,10 @@ export function DeleteProductDialog({
           </span>
           <div>
             <h2 id={titleId} className="text-lg font-semibold text-text-primary">
-              Delete product?
+              Archive product?
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
-              This removes the product from this workspace.
+              This removes the product from active inventory and keeps its stock history.
             </p>
           </div>
         </div>
@@ -82,8 +82,7 @@ export function DeleteProductDialog({
       <div className="px-6 py-6">
         <p className="text-sm leading-6 text-text-secondary">
           <span className="font-semibold text-text-primary">{product.name}</span>
-          {product.sku ? ` (${product.sku})` : ''} will be permanently deleted.
-          This action cannot be undone.
+          {product.sku ? ` (${product.sku})` : ''} will be archived.
         </p>
         {error && (
           <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -102,7 +101,7 @@ export function DeleteProductDialog({
           leftIcon={<FiTrash2 className="size-4" />}
           onClick={() => void handleDelete()}
         >
-          Delete product
+          Archive product
         </Button>
       </footer>
     </ProductDialogFrame>

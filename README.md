@@ -766,40 +766,17 @@ git clone https://github.com/YOUR_USERNAME/stockflow.git
 cd stockflow
 ```
 
-### 2. Start PostgreSQL
+### 2. Start the full application with Docker
+
+From the repository root, run:
 
 ```bash
-docker compose up -d
+docker compose up --build
 ```
 
-The local PostgreSQL instance uses the configuration defined in `docker-compose.yml`.
+This starts PostgreSQL, the Spring Boot API, and the Vite frontend. Open the frontend at `http://localhost:5173`; the API is available at `http://localhost:8082`. The Compose file uses development-only local credentials. Do not use them in a deployed environment.
 
-### 3. Start the backend
-
-```bash
-cd backend
-./mvnw spring-boot:run
-```
-
-Default backend address:
-
-```text
-http://localhost:8080
-```
-
-### 4. Start the frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Default frontend address:
-
-```text
-http://localhost:5173
-```
+Stop the containers with `Ctrl+C`, or run `docker compose down` from another terminal. Database data remains in the named Docker volume.
 
 ### Frontend quality checks
 

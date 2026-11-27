@@ -4,16 +4,14 @@ import type { IconType } from 'react-icons';
 import {
   FiBox,
   FiGrid,
-  FiMoreHorizontal,
+  FiLogOut,
   FiPackage,
-  FiSearch,
-  FiSettings,
   FiTruck,
   FiUsers,
 } from 'react-icons/fi';
 
-import { onboardingRepository } from '../features/onboarding/api';
 import { useOnboarding } from '../features/onboarding/context/useOnboarding';
+import { clearSession } from '../shared/api/http';
 
 const navigation: Array<{
   label: string;
@@ -34,10 +32,10 @@ export function AppSidebar() {
   const memberCount = state.teamMembers.length + 1;
   const initials = workspaceName.trim().slice(0, 2).toUpperCase() || 'SF';
 
-  async function handleTestSetup() {
-    await onboardingRepository.reset();
+  function handleSignOut() {
+    clearSession();
     dispatch({ type: 'RESET' });
-    await navigate({ to: '/setup' });
+    void navigate({ to: '/auth' });
   }
 
   return (
@@ -58,11 +56,11 @@ export function AppSidebar() {
         </div>
         <button
           type="button"
-          onClick={() => void handleTestSetup()}
+          onClick={handleSignOut}
           className="grid size-10 place-items-center rounded-xl text-text-secondary outline-none hover:bg-surface-secondary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand-default/30"
-          aria-label="Test workspace setup"
+          aria-label="Sign out"
         >
-          <FiSettings aria-hidden="true" className="size-5" />
+          <FiLogOut aria-hidden="true" className="size-5" />
         </button>
       </header>
 
@@ -109,12 +107,6 @@ export function AppSidebar() {
         </div>
       </div>
 
-      <label className="relative mb-7 block px-2">
-        <span className="sr-only">Search inventory</span>
-        <FiSearch className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
-        <input type="search" placeholder="Search" className="w-full rounded-xl border border-border-subtle bg-surface-secondary py-2.5 pl-10 pr-4 text-sm text-text-primary outline-none placeholder:text-text-secondary focus:border-brand-default/50 focus:ring-2 focus:ring-brand-default/20" />
-      </label>
-
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
       <nav aria-label="Main navigation" className="flex w-full flex-col gap-1.5">
         {navigation.map(({ label, to, icon: Icon, exact }) => (
@@ -149,14 +141,6 @@ export function AppSidebar() {
         </div>
       </section>
 
-      <button
-        type="button"
-        onClick={() => void handleTestSetup()}
-        className="mt-5 flex min-h-11 w-full items-center gap-3 rounded-xl border border-border-subtle px-3 text-left text-sm font-semibold text-text-secondary transition hover:border-brand-default/40 hover:bg-brand-soft hover:text-brand-default"
-      >
-        <FiSettings className="size-[18px] shrink-0 text-brand-default" />
-        Test setup
-      </button>
       </div>
 
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-border-subtle bg-surface-secondary p-3 transition hover:border-brand-default/30">
@@ -167,7 +151,7 @@ export function AppSidebar() {
             <p className="truncate text-xs text-text-secondary">Workspace admin</p>
           </div>
         </div>
-        <button type="button" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface hover:text-text-primary" aria-label="Workspace options"><FiMoreHorizontal className="size-5" /></button>
+        <button type="button" onClick={handleSignOut} className="flex size-9 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-default/30" aria-label="Sign out" title="Sign out"><FiLogOut className="size-4" /></button>
       </div>
       </aside>
     </>

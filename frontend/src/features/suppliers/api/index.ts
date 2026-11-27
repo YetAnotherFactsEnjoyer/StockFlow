@@ -1,3 +1,1 @@
-export {
-  mockSupplierRepository as supplierRepository,
-} from './mockSupplierRepository';
+export { apiSupplierRepository as supplierRepository } from './apiSupplierRepository';

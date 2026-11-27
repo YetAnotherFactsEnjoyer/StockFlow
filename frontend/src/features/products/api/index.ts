@@ -1,3 +1,1 @@
-export {
-  localProductRepository as productRepository,
-} from './localProductRepository';
+export { apiProductRepository as productRepository } from './apiProductRepository';

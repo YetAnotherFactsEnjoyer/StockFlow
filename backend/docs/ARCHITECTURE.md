@@ -8,14 +8,14 @@ One Spring Boot process, one PostgreSQL database, and **feature-oriented modules
 | --- | --- | --- |
 | `identity` | User credentials, registration, login, current user | Starter implementation retained |
 | `shared` | JWT and Spring Security, cross-cutting API error handling | Starter implementation retained |
-| `workspace` | Workspace identity and persistent settings | Empty placeholder |
-| `membership` | User-to-workspace association and workspace roles | Empty placeholder |
-| `product` | Workspace catalog, SKU uniqueness, product state | Empty placeholder |
-| `supplier` | Workspace suppliers and supplier associations | Empty placeholder |
-| `customer` | Workspace customers and relationships | Empty placeholder |
-| `inventory` | Auditable stock movement, balances and locking | Empty placeholder |
-| `procurement` | Purchase orders, order items, receiving workflows | Empty placeholder |
-| `audit` | Non-secret business/audit history | Empty placeholder |
+| `workspace` | Workspace identity | Implemented; initial create/list/read |
+| `membership` | User-to-workspace association and workspace roles | Implemented; owner-managed member addition |
+| `product` | Workspace catalog, SKU uniqueness, product state | Implemented; workspace-scoped CRUD operations |
+| `supplier` | Workspace supplier contacts | Implemented; list/create/update |
+| `customer` | Workspace customer contacts and type | Implemented; list/create/update |
+| `inventory` | Auditable stock movement, balances and locking | Implemented; balances and receipt/issue/adjustment ledger |
+| `procurement` | Purchase orders, order items, receiving workflows | Not implemented |
+| `audit` | Non-secret business/audit history | Inventory ledger records actor and timestamp; general audit module not implemented |
 
 ## Typical layers (when useful)
 
@@ -45,9 +45,9 @@ One Spring Boot process, one PostgreSQL database, and **feature-oriented modules
 1. Verify existing template build/authentication and separate database.
 2. Design workspace + membership domain (and role authorization) before multi-tenant business endpoints.
 3. Implement workspace-scoped product and supplier features with database constraints and tests.
-4. Integrate frontend API adapters carefully; plan browser-data migration if data matters.
-5. Implement stock ledger/concurrency, followed by procurement and truthful dashboards.
-6. Harden deployments, monitoring, backups, CI and operational security.
+4. Integrate frontend API adapters and reconcile the product creation payload with the backend DTOs.
+5. Implement purchase orders and idempotent partial receiving through inventory movements.
+6. Add broader audit history, then harden deployments, monitoring, backups, CI and operational security.
 
 ## References
 

@@ -26,6 +26,7 @@ import { useOnboarding } from '../context/useOnboarding';
 import { AnimatedStep } from './AnimatedStep';
 import { StockFlowLogo } from '../../../shared/components/StockFlowLogo';
 import { onboardingRepository } from '../api';
+import { workspaceRepository } from '../../workspaces/api/workspaceRepository';
 
 function getActiveStep(
   pathname: string,
@@ -59,6 +60,7 @@ export function SetupShell({
   const reduceMotion = useReducedMotion();
   const [isShipping, setIsShipping] = useState(false);
   const [isDelivered, setIsDelivered] = useState(false);
+  const [shippingError, setShippingError] = useState('');
   const { state, dispatch } = useOnboarding();
   const activeStep = getActiveStep(location.pathname);
   const currentIndex = onboardingSteps.findIndex(
@@ -94,6 +96,7 @@ export function SetupShell({
     }
 
     setIsShipping(true);
+    setShippingError('');
 
     await new Promise((resolve) =>
       window.setTimeout(
@@ -102,7 +105,19 @@ export function SetupShell({
       ),
     );
 
-    // Add the completion code here
+    let workspace;
+    try {
+      workspace = await workspaceRepository.ensureCurrent(
+        state.organization.name.trim() || state.branding.applicationName || 'StockFlow',
+      );
+    } catch (error) {
+      setIsShipping(false);
+      setShippingError(error instanceof Error
+        ? error.message
+        : 'Could not create your workspace. Please try again.');
+      return;
+    }
+
     const completedState = {
       ...state,
       status: 'completed' as const,
@@ -114,6 +129,10 @@ export function SetupShell({
               ...state.completedSteps,
               'review' as const,
             ],
+      organization: {
+        ...state.organization,
+        name: workspace.name,
+      },
     };
 
     await onboardingRepository.saveState(
@@ -254,6 +273,11 @@ export function SetupShell({
 
       <footer className="relative z-10 mx-auto flex h-24 w-full max-w-4xl shrink-0 items-center justify-between px-6 sm:px-10">
         <div>
+          {shippingError && (
+            <p role="alert" className="max-w-sm text-sm text-danger">
+              {shippingError}
+            </p>
+          )}
           {!isWelcomeStep && previousPath && (
             <Button
               variant="ghost"

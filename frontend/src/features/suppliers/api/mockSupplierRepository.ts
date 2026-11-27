@@ -3,6 +3,7 @@ import type {
 } from '../types/supplier';
 import type {
   SupplierRepository,
+  SupplierInput,
 } from './supplierRepository';
 
 const mockSuppliers: Supplier[] = [
@@ -40,5 +41,16 @@ export const mockSupplierRepository:
       .map((supplier) => ({
         ...supplier,
       }));
+  },
+  async create(request: SupplierInput) {
+    const supplier = { ...request, id: `supplier-${crypto.randomUUID()}` };
+    mockSuppliers.push(supplier);
+    return { ...supplier };
+  },
+  async update(supplierId: string, request: SupplierInput) {
+    const index = mockSuppliers.findIndex((supplier) => supplier.id === supplierId);
+    if (index < 0) throw new Error('Supplier not found.');
+    mockSuppliers[index] = { ...request, id: supplierId };
+    return { ...mockSuppliers[index] };
   },
 };

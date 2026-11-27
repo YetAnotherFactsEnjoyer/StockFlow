@@ -1,8 +1,6 @@
-# StockFlow Backend — learning-first foundation
+# StockFlow Backend
 
-A **clean StockFlow backend**, derived from the owner's saved Java backend starter (itself developed from the GhostPay identity/JWT foundation). The previous StockFlow backend's inventory, supplier, customer and product implementations have **not** been copied here.
-
-**Purpose:** retain a runnable identity/security/data foundation while you implement each business feature yourself, step by step. This is **not** a complete StockFlow application or a production-certified authentication service.
+StockFlow's backend is a Spring Boot modular monolith backed by PostgreSQL. It includes identity, workspace membership, product catalog, supplier and customer directories, and transactional stock movement tracking. Procurement workflows and broader audit reporting are not implemented yet. This is a development backend and is not a production-certified authentication service.
 
 ## Technology
 
@@ -13,16 +11,25 @@ A **clean StockFlow backend**, derived from the owner's saved Java backend start
 - JUnit-based unit tests, Testcontainers PostgreSQL integration tests
 - Docker Compose, Dockerfile, GitHub Actions workflow
 
-## What works in the starter (subject to successful local build/test)
+## API routes
 
 | Method | Route | Access | Purpose |
 | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | Public | Create account (validated request) |
 | POST | `/api/v1/auth/login` | Public | Authenticate and obtain Bearer JWT |
 | GET | `/api/v1/account/me` | Bearer JWT | Resolve persisted current user |
+| GET, POST | `/api/v1/workspaces` | Bearer JWT | List or create a workspace |
+| GET | `/api/v1/workspaces/{workspaceId}` | Workspace member | Read a workspace |
+| GET, POST | `/api/v1/workspaces/{workspaceId}/members` | Workspace member; owner adds | List or add members |
+| GET, POST | `/api/v1/workspaces/{workspaceId}/products` | Workspace member; viewers read only | List or create products |
+| GET, PUT | `/api/v1/workspaces/{workspaceId}/products/{productId}` | Workspace member; viewers read only | Read or update products |
+| GET, POST, PUT | `/api/v1/workspaces/{workspaceId}/suppliers` | Workspace member; viewers read only | Manage suppliers |
+| GET, POST, PUT | `/api/v1/workspaces/{workspaceId}/customers` | Workspace member; viewers read only | Manage customers |
+| GET | `/api/v1/workspaces/{workspaceId}/products/{productId}/inventory/balance` | Workspace member | Read current stock |
+| GET, POST | `/api/v1/workspaces/{workspaceId}/products/{productId}/inventory/movements` | Workspace member; viewers read only | List or record stock movements |
 | GET | `/actuator/health` | Public | Minimal health endpoint |
 
-No workspace, membership, product, supplier, customer, stock or purchase-order endpoints have been implemented. All future routes are authenticated by default; **authentication alone is NOT workspace authorization**.
+Business routes check workspace membership. Viewers can read workspace data; other roles can make changes. All future routes are authenticated by default; authentication alone is not workspace authorization.
 
 ## Get started (Arch Linux / Linux)
 
@@ -75,33 +82,33 @@ curl -i http://localhost:8082/api/v1/account/me \
 ```text
 src/main/java/com/stockflow/
 ├── StockFlowApplication.java
-├── identity/                    # WORKING TEMPLATE: authentication and users
+├── identity/                    # Authentication and users
 │   ├── api/
 │   ├── application/
 │   ├── domain/
 │   └── persistence/
-├── shared/                      # WORKING TEMPLATE: security and API errors
+├── shared/                      # Security and API errors
 │   ├── exception/
 │   └── security/
-├── workspace/                   # EMPTY: for you to implement
-├── membership/                  # EMPTY
-├── product/                     # EMPTY
-├── supplier/                    # EMPTY
-├── customer/                    # EMPTY
-├── inventory/                   # EMPTY
-├── procurement/                 # EMPTY
-└── audit/                       # EMPTY
+├── workspace/                   # Workspace creation and access
+├── membership/                  # Membership and workspace roles
+├── product/                     # Workspace-scoped product catalog
+├── supplier/                    # Workspace-scoped suppliers
+├── customer/                    # Workspace-scoped customers
+├── inventory/                   # Stock balances and immutable movements
+├── procurement/                 # Not implemented
+└── audit/                       # Not implemented; inventory movements retain actor and time
 ```
 
-Each empty feature already contains `api`, `application`, `domain`, and `persistence` directories with `.gitkeep` markers; **no classes, endpoints, entities, or migrations are generated** for them. Use only the layers a feature actually needs. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Workspace-owned data must be accessed through workspace-scoped service methods. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and remaining work.
 
 ## Important data warning
 
 This ZIP is **backend-only** and has its **own new PostgreSQL database**. It does not delete the old StockFlow code or database, and it does not migrate legacy PostgreSQL data or browser localStorage. Preserve/backup both until you intentionally migrate. Never run `docker compose down -v` against valuable data. New SQL migrations should start at `V2__...`; don't edit V1 after it has been applied.
 
-## Next task
+## Operational notes
 
-Read [docs/NEXT_STEP.md](docs/NEXT_STEP.md). We'll implement one small, reviewable step at a time and explain each file before coding. Also see [docs/DATABASE_SAFETY.md](docs/DATABASE_SAFETY.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/VERIFICATION.md](docs/VERIFICATION.md), and [docs/SOURCE.md](docs/SOURCE.md).
+Also see [docs/DATABASE_SAFETY.md](docs/DATABASE_SAFETY.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/VERIFICATION.md](docs/VERIFICATION.md), and [docs/SOURCE.md](docs/SOURCE.md).
 
 ## Code style
 
