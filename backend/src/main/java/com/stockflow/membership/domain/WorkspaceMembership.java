@@ -26,9 +26,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(
-  name = "workspace_membership",
+  name = "workspace_memberships",
   uniqueConstraints = @UniqueConstraint(
-    name = "uq_menbership_wokspace_user",
+    name = "uq_workspace_memberships_workspace_user",
     columnNames = {"workspace_id", "user_id"}
   )
 )
