@@ -15,7 +15,7 @@ spring:
 
 security:
   cors:
-    allowed-origins: ${FRONTEND_ORIGINS:}
+    allowed-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
   jwt:
     secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER:stockflow}
